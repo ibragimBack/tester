@@ -6,7 +6,17 @@ from sqlalchemy import pool
 from alembic import context
 
 from core.config import settings
-from core.database import Base
+from template_app.models import *
+from base_settings.models import *
+from languages.models import *
+from info.models.banner import *
+from info.models.service import *
+from info.models.new import *
+from info.models.faq import *
+from info.models.contact import *
+from info.models.about_us import *
+from info.models.employee import *
+from info.models.work_schedule import *
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

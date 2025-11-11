@@ -1,0 +1,5 @@
+!/.gitignore
+!/.dockerignore
+!/local.yml
+!/dev.yml
+!/prod.yml

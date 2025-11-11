@@ -19,14 +19,23 @@ class BaseService:
             return result.scalars().one_or_none()
 
     @classmethod
-    async def find_all(cls, *filter, **filter_by):
+    async def find_all(
+            cls,
+            *filter,
+            options: list = None,
+            size: int = None,
+            **filter_by,):
         async with async_session_maker() as session:
             query = (
                 select(cls.model)
                 .filter(*filter)
                 .filter_by(*filter_by)
             )
-            result = await session.execute(query)
+            if options:
+                for opt in options:
+                    query = query.options(opt)
+
+            result = await session.execute(query.limit(size))
             return result.scalars().all()
 
     @classmethod
@@ -36,10 +45,10 @@ class BaseService:
                 query = insert(cls.model).values(**data).returning(
                     cls.model
                 )
-                result = await session.execute(queyr)
+                result = await session.execute(query)
                 await session.commit()
                 return result.scalars().first()
-        except Exeption as e:
+        except Exception as e:
             if FileTypeNotAllowedExeption.detail in str(e):
                 raise FileTypeNotAllowedExeption
             raise e
@@ -53,7 +62,7 @@ class BaseService:
                 result = await session.execute(query)
                 await session.commit()
                 return result.scalars().first()
-        except Exeption as e:
+        except Exception as e:
             if FileTypeNotAllowedExeption.detail in str(e):
                 raise FileTypeNotAllowedExeption
             raise e

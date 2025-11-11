@@ -1,0 +1,10 @@
+version: "3.9"
+
+services:
+  lfc-backend:
+    image: $CI_REGISTRY_IMAGE:core-$TAG
+    command: [ "./start.sh" ]
+    env_file:
+      - $env
+    ports:
+      - 8000:8000
