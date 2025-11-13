@@ -2,7 +2,29 @@ version: "3.9"
 
 services:
   lfc-backend:
-    image: $CI_REGISTRY_IMAGE:core-$TAG
+    image: $CI_REGISTRY_IMAGE:lfc-$TAG
     command: [ "./start.sh" ]
+    volumes:
+      - lfc_static_data:/app/static
     env_file:
       - $env
+    ports:
+      - 8000:8000
+
+  bot:
+    image: $CI_REGISTRY_IMAGE:lfc-$TAG
+    command: [ "./start_bot.sh" ]
+    depends_on:
+      - lfc-backend
+    env_file:
+      - $env
+
+  lfc-db:
+    image: postgres:16.0-alpine
+    volumes:
+      - lfc_static_data:/var/lib/postgresql/data/
+    env_file:
+      - $env
+
+volumes:
+  lfc_static_data:

@@ -1,0 +1,33 @@
+before_script:
+  - docker login --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD
+
+variables:
+  TAG: $CI_COMMIT_REF_SLUG-$CI_PIPELINE_ID-$CI_COMMIT_SHORT_SHA
+
+stages:
+  - build
+  - deploy
+
+build:dev:
+  stage: build
+  script:
+    - echo "Запуск скрипта сборки..."
+    - echo $CI_REGISTRY_IMAGE
+    - docker build -t $CI_REGISTRY_IMAGE:lfc-$TAG .
+    - docker push $CI_REGISTRY_IMAGE:lfc-$TAG
+  tags:
+    - dev
+  only:
+    - dev
+  environment: dev
+
+deploy:dev:
+  stage: deploy
+  script:
+    - echo "Запуск скрипта развертывания..."
+    - docker stack deploy -c dev.yml --with-registry-auth lfc_backend_stack
+  tags:
+    - dev
+  only:
+    - dev
+  environment: dev
