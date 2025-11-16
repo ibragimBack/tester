@@ -84,4 +84,3 @@ admin.add_view(ContactTranslationView)
 admin.add_view(FaqView)
 admin.add_view(AboutUsDetailView)
 admin.add_view(ConsultationView)
-
