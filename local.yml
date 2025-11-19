@@ -15,15 +15,15 @@ services:
     depends_on:
       - lfc-db
 
-  bot:
-    build: .
-    command: [ "./start_bot.sh" ]
-    env_file:
-      - .envs/.env
-    depends_on:
-      - lfc-backend
-    volumes:
-      - ./:/app
+#  bot:
+#    build: .
+#    command: [ "./start_bot.sh" ]
+#    env_file:
+#      - .envs/.env
+#    depends_on:
+#      - lfc-backend
+#    volumes:
+#      - ./:/app
 
   lfc-db:
     image: postgres:16.0-alpine

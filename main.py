@@ -18,10 +18,12 @@ from info.models import (
     Contact, ContactTranslation,
     New, NewTranslation, NewDetail
 )
+
 from languages.models import Language
-from base_settings.router import router_base_setting
 from languages.router import router_language
+from base_settings.router import router_base_setting
 from info.router import router_info
+from admin.auth import authentication_backend
 
 time.tzset()
 
@@ -51,7 +53,8 @@ app.include_router(router_info)
 admin = Admin(
     app,
     engine,
-    title="LFC"
+    title="LFC",
+    authentication_backend=authentication_backend
 )
 
 from admin.views import TemplateView

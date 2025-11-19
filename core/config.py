@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     BOT_TOKEN: str
 
+    ADMIN_USERNAME: str
+    ADMIN_PASSWORD: str
+
     class Config:
         env_file = ".envs/.env"
 
