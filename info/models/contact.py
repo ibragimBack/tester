@@ -9,10 +9,8 @@ class Contact(BaseModel):
     __tablename__ = "contacts"
 
     id: Mapped[intpk]
-    latitude: Mapped[float] = mapped_column(nullable=True)
-    longitude: Mapped[float] = mapped_column(nullable=True)
+    maps: Mapped[str]
     phone_number1: Mapped[str_128]
-
     phone_number2: Mapped[str_128]
 
     contact_translations: Mapped[list["ContactTranslation"]] = relationship(

@@ -275,8 +275,7 @@ class ContactService(BaseService):
             contact_by_ct = contact_translations_by_contact.setdefault(c.id, [])
             result.append({
                 "id": c.id,
-                "latitude": c.latitude,
-                "longitude": c.longitude,
+                "maps": c.maps,
                 "phone_number1": c.phone_number1,
                 "phone_number2": c.phone_number2,
                 "contact_translations": contact_by_ct

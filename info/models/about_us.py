@@ -3,7 +3,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.custom_types import FileType
 from core.models import BaseModel, intpk
-from core.database import str_128, str_256
+from core.database import str_128, str_500
 
 
 class AboutUs(BaseModel):
@@ -20,7 +20,7 @@ class AboutUs(BaseModel):
     number3: Mapped[str_128]
     number4: Mapped[str_128]
 
-    description: Mapped[str_256]
+    description: Mapped[str_500]
 
     language_id: Mapped[int] = mapped_column(
         ForeignKey("languages.id", ondelete="CASCADE")

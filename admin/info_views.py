@@ -237,11 +237,14 @@ class ContactView(ModelView, model=Contact):
     category = "Главная страница"
     page_size = 100
 
-    column_list = ["id", "longitude", "latitude", "phone_number1", "phone_number2"]
-    column_sortable_list = ["id", "longitude", "latitude", "phone_number1", "phone_number2"]
+    column_list = ["id", "phone_number1", "phone_number2"]
+    column_sortable_list = ["id", "phone_number1", "phone_number2"]
 
     form_excluded_columns = ["created", "updated"]
     form_widget_args = {
+        "maps": {
+            "placeholder": "Введите ссылку адреса на картах"
+        },
         "phone_number1": {
             "placeholder": "Введите номер телефона"
         },

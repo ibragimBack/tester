@@ -17,13 +17,13 @@ engine = create_async_engine(DATABASE_URL, **DATABASE_PARAMS)
 async_session_maker = async_sessionmaker(engine, expire_on_commit=False)
 
 str_128 = Annotated[str, 128]
-str_256 = Annotated[str, 256]
+str_500 = Annotated[str, 500]
 
 
 class Base(DeclarativeBase):
     type_annotation_map = {
         str_128: String(128),
-        str_256: String(256)
+        str_500: String(500)
     }
 
     repr_cols_num = 3

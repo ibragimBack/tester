@@ -4,7 +4,7 @@ from sqlalchemy import String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.models import BaseModel, intpk
-from core.database import str_128, str_256
+from core.database import str_128, str_500
 
 
 class Consultation(BaseModel):
