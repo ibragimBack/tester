@@ -310,30 +310,35 @@ class ConsultationService(BaseService):
     ):
         async with async_session_maker() as session:
             today = date.today()
-            available_days = {0, 1, 2, 3, 4}
-            available_dates = [
-                today + timedelta(days=i)
-                for i in range(30)
-                if (today + timedelta(days=i)).weekday() in available_days
-            ]
+
+            all_dates = [today + timedelta(days=i) for i in range(30)]
+            available_dates = [d for d in all_dates if d.weekday() <= 5]
+            unavailable_dates = [d for d in all_dates if d.weekday() >= 5]
+
             if data.date not in available_dates:
                 raise UnAvailableDateExeption
 
             start_work = datetime.combine(data.date, time(9, 0), tzinfo=BISHKEK_TZ)
             end_work = datetime.combine(data.date, time(23, 0), tzinfo=BISHKEK_TZ)
+
             all_slots = [
                 (start_work + timedelta(hours=i))
                 for i in range(int((end_work - start_work).total_seconds() // 3600))
             ]
 
-            stmt = (select(cls.model.time).where(cls.model.date == data.date))
+            stmt = (
+                select(cls.model.time)
+                .where(
+                    cls.model.date == data.date,
+                    cls.model.employee_id == employee_id
+                )
+            )
+
             booked_times = (await session.execute(stmt)).scalars().all()
             booked_times = [datetime.combine(data.date, t, tzinfo=BISHKEK_TZ) for t in booked_times]
             data_time = datetime.combine(data.date, data.time, tzinfo=BISHKEK_TZ)
 
-            available_hours = [t for t in all_slots if t not in booked_times]
-
-            if data_time not in available_hours:
+            if data_time in booked_times:
                 raise UnAvailableTimeExeption
 
             employee = await EmployeeService.find_one_or_none(Employee.id == employee_id)
@@ -344,19 +349,35 @@ class ConsultationService(BaseService):
             consultation = cls.model(**data.model_dump())
             consultation.employee_id = employee.id
             session.add(consultation)
+
             await session.commit()
             await session.refresh(consultation)
-            return consultation
+
+            result = {
+                "dates": {
+                    "busy": [d.isoformat() for d in unavailable_dates],
+                    "available": [d.isoformat() for d in available_dates]
+                },
+                "times": {
+                    "busy": [t.strftime("%H:%M") for t in booked_times],
+                    "available": [
+                        t.strftime("%H:%M") for t in all_slots
+                        if t not in booked_times
+                    ]
+                }
+            }
+            return result
 
     @classmethod
     async def send_message(cls, data, employee_id):
-        async with async_session_maker() as session:
-            employee = await EmployeeService.find_one_or_none(Employee.id == employee_id)
+        employee = await EmployeeService.find_one_or_none(
+            Employee.id == employee_id
+        )
 
-            if employee is None:
-                raise NotFoundExeption
+        if employee is None:
+            raise NotFoundExeption
 
-            result = {
+        result = {
             "Имя": data.full_name,
             "Компания": data.company or "-",
             "Телефон": data.phone_number,
@@ -365,7 +386,6 @@ class ConsultationService(BaseService):
             "Время": data.time.strftime("%H:%M"),
             "Описание": data.description
         }
-
         text = "\n".join(f"{k}: {v}" for k, v in result.items())
 
         await bot.send_message(employee.telegram, text)

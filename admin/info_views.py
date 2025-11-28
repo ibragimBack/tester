@@ -335,8 +335,8 @@ class ConsultationView(ModelView, model=Consultation):
     category = "Сотрудники"
     page_size = 100
 
-    column_list = ["id", "full_name", "date", "time", "phone_number"]
-    column_searchable_list = ["id", "full_name", "date", "time", "phone_number", "email"]
-    column_sortable_list = ["id", "full_name", "date", "time", "phone_number"]
+    column_list = ["id", "employee_id", "full_name", "date", "time", "phone_number"]
+    column_searchable_list = ["id", "employee_id", "full_name", "date", "time", "phone_number", "email"]
+    column_sortable_list = ["id", "employee_id", "full_name", "date", "time", "phone_number"]
 
     form_excluded_columns = ["created", "updated"]

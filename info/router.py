@@ -63,8 +63,7 @@ async def get_employee_page(language: str):
 
 @router_info.post("/consultation")
 async def consultation(data: SConsultationForm, employee_id: int):
-    await ConsultationService.validate_consultation_form(data, employee_id)
+    consultation = await ConsultationService.validate_consultation_form(data, employee_id)
     await ConsultationService.send_message(data, employee_id)
-
-    return True
+    return consultation
 

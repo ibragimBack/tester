@@ -12,6 +12,7 @@ class Employee(BaseModel):
     id: Mapped[intpk]
     image: Mapped[str] = mapped_column(FileType, nullable=True)
     telegram: Mapped[str]
+    admin: Mapped[bool] = mapped_column(default=False)
 
     employee_translations: Mapped[list["EmployeeTranslation"]] = relationship(
         "EmployeeTranslation", back_populates="employee"
