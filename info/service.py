@@ -338,7 +338,9 @@ class ConsultationService(BaseService):
             booked_times = [datetime.combine(data.date, t, tzinfo=BISHKEK_TZ) for t in booked_times]
             data_time = datetime.combine(data.date, data.time, tzinfo=BISHKEK_TZ)
 
-            if data_time in booked_times:
+            available_hours = [t for t in all_slots if t not in booked_times]
+
+            if data_time not in available_hours:
                 raise UnAvailableTimeExeption
 
             employee = await EmployeeService.find_one_or_none(Employee.id == employee_id)
