@@ -1,7 +1,9 @@
-from datetime import date
+from datetime import date, time
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from core.exeptions import UnAvailableDateExeption
 from info.schemas import SConsultationForm
 from info.service import (
     BannerTranslationService, AboutUsService,
@@ -62,8 +64,26 @@ async def get_employee_page(language: str):
 
 
 @router_info.post("/consultation")
-async def consultation(data: SConsultationForm, employee_id: int):
-    consultation = await ConsultationService.validate_consultation_form(data, employee_id)
+async def create_consultation(
+        data: SConsultationForm,
+        employee_id: int
+):
+    available_times, unavailable_times = await ConsultationService.get_available_time(employee_id, data.date)
+    consultation = await ConsultationService.create_consultation_form(
+        data, employee_id, available_times
+    )
     await ConsultationService.send_message(data, employee_id)
     return consultation
+
+
+@router_info.get("/consultation/available")
+async def get_available_slots(employee_id: int):
+    available_dates, unavailable_dates = await ConsultationService.get_available_date()
+    result = {}
+    for date in available_dates:
+        available_times, unavailable_times = await ConsultationService.get_available_time(employee_id, date)
+        result["unavailable_dates"] = unavailable_dates
+        result[date] = {"available_times": available_times, "unavailable_times": unavailable_times}
+
+    return result
 

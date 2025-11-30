@@ -5,6 +5,7 @@ from fastapi.templating import Jinja2Templates
 from sqladmin import Admin
 
 from fastapi import FastAPI
+from starlette.middleware.cors import CORSMiddleware
 
 from core.database import engine
 from base_settings.models import BaseSetting
@@ -33,6 +34,14 @@ app = FastAPI(
     version="0.1.0",
     root_path="/api/v1",
     openapi_url="/lfc/openapi.json"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # set up static files

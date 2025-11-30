@@ -1,4 +1,3 @@
-from calendar import day_abbr
 from datetime import date, time, timedelta, datetime
 
 from sqlalchemy import select
@@ -229,6 +228,7 @@ class EmployeeService(BaseService):
             result.append({
                 "id": e.id,
                 "telegram": e.telegram,
+                "admin": e.admin,
                 "image": e.image,
                 "employee_translations": employee_by_et
             })
@@ -303,44 +303,14 @@ class ConsultationService(BaseService):
     model = Consultation
 
     @classmethod
-    async def validate_consultation_form(
+    async def create_consultation_form(
             cls,
             data: SConsultationForm,
-            employee_id: int
+            employee_id: int,
+            available_times
     ):
         async with async_session_maker() as session:
-            today = date.today()
-
-            all_dates = [today + timedelta(days=i) for i in range(30)]
-            available_dates = [d for d in all_dates if d.weekday() <= 5]
-            unavailable_dates = [d for d in all_dates if d.weekday() >= 5]
-
-            if data.date not in available_dates:
-                raise UnAvailableDateExeption
-
-            start_work = datetime.combine(data.date, time(9, 0), tzinfo=BISHKEK_TZ)
-            end_work = datetime.combine(data.date, time(23, 0), tzinfo=BISHKEK_TZ)
-
-            all_slots = [
-                (start_work + timedelta(hours=i))
-                for i in range(int((end_work - start_work).total_seconds() // 3600))
-            ]
-
-            stmt = (
-                select(cls.model.time)
-                .where(
-                    cls.model.date == data.date,
-                    cls.model.employee_id == employee_id
-                )
-            )
-
-            booked_times = (await session.execute(stmt)).scalars().all()
-            booked_times = [datetime.combine(data.date, t, tzinfo=BISHKEK_TZ) for t in booked_times]
-            data_time = datetime.combine(data.date, data.time, tzinfo=BISHKEK_TZ)
-
-            available_hours = [t for t in all_slots if t not in booked_times]
-
-            if data_time not in available_hours:
+            if data.time.strftime("%H:%M") not in available_times:
                 raise UnAvailableTimeExeption
 
             employee = await EmployeeService.find_one_or_none(Employee.id == employee_id)
@@ -350,25 +320,12 @@ class ConsultationService(BaseService):
 
             consultation = cls.model(**data.model_dump())
             consultation.employee_id = employee.id
-            session.add(consultation)
 
+            session.add(consultation)
             await session.commit()
             await session.refresh(consultation)
 
-            result = {
-                "dates": {
-                    "busy": [d.isoformat() for d in unavailable_dates],
-                    "available": [d.isoformat() for d in available_dates]
-                },
-                "times": {
-                    "busy": [t.strftime("%H:%M") for t in booked_times],
-                    "available": [
-                        t.strftime("%H:%M") for t in all_slots
-                        if t not in booked_times
-                    ]
-                }
-            }
-            return result
+            return consultation
 
     @classmethod
     async def send_message(cls, data, employee_id):
@@ -391,3 +348,50 @@ class ConsultationService(BaseService):
         text = "\n".join(f"{k}: {v}" for k, v in result.items())
 
         await bot.send_message(employee.telegram, text)
+
+    @classmethod
+    async def get_available_date(cls):
+        today = date.today()
+        all_dates = [today + timedelta(days=i) for i in range(30)]
+        available_dates = [d for d in all_dates if d.weekday() < 5]
+        unavailable_dates = [d for d in all_dates if d.weekday() >= 5]
+
+        return available_dates, unavailable_dates
+
+    @classmethod
+    async def get_available_time(
+            cls,
+            employee_id: int,
+            date: date
+    ):
+        async with async_session_maker() as session:
+            available_dates, unavailable_dates = await cls.get_available_date()
+
+            if date not in available_dates:
+                raise UnAvailableDateExeption
+
+            start_work = datetime.combine(date, time(9, 0), tzinfo=BISHKEK_TZ)
+            end_work = datetime.combine(date, time(23, 0), tzinfo=BISHKEK_TZ)
+
+            all_slots = [
+                (start_work + timedelta(hours=i))
+                for i in
+                range(int((end_work - start_work).total_seconds() // 3600))
+            ]
+
+            stmt = (
+                select(Consultation.time)
+                .where(
+                    Consultation.date == date,
+                    Consultation.employee_id == employee_id,
+                )
+            )
+
+            unavailable_times = (await session.execute(stmt)).scalars().all()
+            unavailable_times = [datetime.combine(date, t, tzinfo=BISHKEK_TZ) for t in unavailable_times]
+            available_hours = [t for t in all_slots if t not in unavailable_times]
+
+            available_hours = [t.strftime("%H:%M") for t in available_hours]
+            unavailable_hours = [t.strftime("%H:%M") for t in unavailable_times]
+
+            return available_hours, unavailable_hours

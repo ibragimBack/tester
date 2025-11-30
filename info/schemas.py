@@ -7,9 +7,9 @@ from core.exeptions import PhoneCountryExeption, UnCorrectPhoneFormatExeption
 
 
 class SConsultationForm(BaseModel):
+    full_name: str = Field(max_length=128)
     date: date
     time: time
-    full_name: str = Field(max_length=128)
     company: Optional[str] = None
     phone_number: str = Field(max_length=13, default="+996")
     email: EmailStr
