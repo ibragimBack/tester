@@ -29,11 +29,10 @@ from admin.auth import authentication_backend
 time.tzset()
 
 app = FastAPI(
-    title="LFC",
-    description="",
-    version="0.1.0",
     root_path="/api/v1",
-    openapi_url="/lfc/openapi.json"
+    openapi_url=None,
+    docs_url=None,
+    redoc_url=None,
 )
 
 app.add_middleware(
