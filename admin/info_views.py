@@ -121,6 +121,8 @@ class EmployeeView(ModelView, model=Employee):
     column_list = ["id", "telegram"]
     column_sortable_list = ["id", "telegram"]
 
+    can_delete = False
+
     form_excluded_columns = ["created", "updated"]
     form_widget_args = {
         "whatsapp": {
@@ -139,6 +141,8 @@ class EmployeeTranslationView(ModelView, model=EmployeeTranslation):
     column_list = ["id", "full_name", "job", "branch"]
     column_searchable_list = ["full_name", "job", "branch"]
     column_sortable_list = ["id", "full_name", "job", "branch"]
+
+    can_delete = False
 
     form_excluded_columns = ["created", "updated"]
     form_widget_args = {

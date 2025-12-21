@@ -257,13 +257,14 @@ class ContactService(BaseService):
 
     @classmethod
     async def get_contacts(cls, language: str):
-        contacts = await cls.find_all()
+        contacts = await cls.find_all(field=cls.model.id)
 
         contact_ids = [c.id for c in contacts]
 
         contact_translations = await ContactTranslationService.find_all(
             ContactTranslation.language.has(code=language),
-            ContactTranslation.contact_id.in_(contact_ids)
+            ContactTranslation.contact_id.in_(contact_ids),
+            field=ContactTranslation.id,
         )
 
         contact_translations_by_contact = {}
@@ -371,7 +372,7 @@ class ConsultationService(BaseService):
                 raise UnAvailableDateExeption
 
             start_work = datetime.combine(date, time(9, 0), tzinfo=BISHKEK_TZ)
-            end_work = datetime.combine(date, time(23, 0), tzinfo=BISHKEK_TZ)
+            end_work = datetime.combine(date, time(18, 0), tzinfo=BISHKEK_TZ)
 
             all_slots = [
                 (start_work + timedelta(hours=i))

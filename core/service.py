@@ -1,4 +1,6 @@
-from sqlalchemy import delete, update, insert, select, and_, func
+from typing import Any
+
+from sqlalchemy import delete, update, insert, select, and_, func, asc
 
 from core.exeptions import FileTypeNotAllowedExeption
 from core.database import async_session_maker
@@ -24,16 +26,20 @@ class BaseService:
             *filter,
             options: list = None,
             size: int = None,
+            field: Any = None,
             **filter_by,):
         async with async_session_maker() as session:
             query = (
                 select(cls.model)
                 .filter(*filter)
-                .filter_by(*filter_by)
+                .filter_by(**filter_by)
             )
             if options:
                 for opt in options:
                     query = query.options(opt)
+
+            if field:
+                query = query.order_by(asc(field))
 
             result = await session.execute(query.limit(size))
             return result.scalars().all()

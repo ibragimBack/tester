@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import ForeignKey, Text
+from sqlalchemy import ForeignKey, Text, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.models import BaseModel, intpk
@@ -24,7 +24,7 @@ class NewTranslation(BaseModel):
     __tablename__ = "news_translation"
 
     id: Mapped[intpk]
-    title: Mapped[str_128]
+    title: Mapped[str] = mapped_column(String(400))
     description: Mapped[str_500]
 
     language_id: Mapped[int] = mapped_column(
@@ -50,6 +50,7 @@ class NewDetail(BaseModel):
 
     id: Mapped[intpk]
     text: Mapped[str] = mapped_column(Text, nullable=True)
+    link: Mapped[str] = mapped_column(nullable=True)
 
     new_translation_id: Mapped[int] = mapped_column(
         ForeignKey("news_translation.id", ondelete="CASCADE")
