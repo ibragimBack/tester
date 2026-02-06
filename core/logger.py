@@ -33,6 +33,6 @@ formatter = CustomJsonFormatter(
     "%(timestamp)s %(level)s %(message)s %(module)s %(funcName)s"
 )
 
-logHandler.setFormatter(formatter)
+log_Handler.setFormatter(formatter)
 logger.addHandler(log_Handler)
 logger.setLevel(settings.LOG_LEVEL)

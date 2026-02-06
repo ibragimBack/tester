@@ -2,6 +2,7 @@ import random
 import secrets
 import string
 
+
 def generate_random_file_name(length: int = 40, extension: str = "") -> str:
     """Generate a random file name"""
     characters = string.ascii_letters + string.digits
